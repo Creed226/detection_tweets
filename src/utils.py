@@ -5,7 +5,7 @@ from typing import Tuple
 import pandas as pd
 import yaml
 from sklearn.base import BaseEstimator, TransformerMixin
-from sklearn.feature_extraction.text import CountVectorizer, TfidfVectorizer
+from sklearn.feature_extraction.text import CountVectorizer, HashingVectorizer, TfidfVectorizer
 from sklearn.decomposition import TruncatedSVD
 from sklearn.pipeline import Pipeline
 
@@ -80,6 +80,13 @@ def build_vectorizer(params: dict, method: str | None = None):
         return CountVectorizer(**common_kwargs)
     if selected_method == "tfidf":
         return TfidfVectorizer(**common_kwargs)
+    if selected_method == "hashing":
+        return HashingVectorizer(
+            n_features=cfg.get("max_features", 20000),
+            ngram_range=tuple(cfg.get("ngram_range", [1, 2])),
+            alternate_sign=False,
+            norm="l2",
+        )
     if selected_method == "tfidf_svd":
         reduction_cfg = params.get("dimensionality_reduction", {})
         return Pipeline([

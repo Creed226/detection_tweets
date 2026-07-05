@@ -12,16 +12,16 @@ stages:
       size: 4695156
     - path: params.yaml
       hash: md5
-      md5: 0a4b465a360fac8089427012b19661ff
-      size: 651
+      md5: 8ab244ea62ad65a07f2b2922d919334d
+      size: 658
     - path: src/preprocessing.py
       hash: md5
       md5: c509e514fb767afdd4a61e43de202069
       size: 2709
     - path: src/utils.py
       hash: md5
-      md5: 28181631de58ae4fc3cd678e667c2a89
-      size: 3434
+      md5: ce1853bb67b40a55a9eb16ec4a37b0e2
+      size: 3716
     outs:
     - path: data/processed/preprocess_summary.json
       hash: md5
@@ -72,29 +72,29 @@ stages:
       size: 5935588
     - path: params.yaml
       hash: md5
-      md5: 0a4b465a360fac8089427012b19661ff
-      size: 651
+      md5: 8ab244ea62ad65a07f2b2922d919334d
+      size: 658
     - path: src/train.py
       hash: md5
       md5: edcfcd22011880c0668a9bcde17b9130
       size: 5077
     - path: src/utils.py
       hash: md5
-      md5: 28181631de58ae4fc3cd678e667c2a89
-      size: 3434
+      md5: ce1853bb67b40a55a9eb16ec4a37b0e2
+      size: 3716
     outs:
     - path: models/best_model.pkl
       hash: md5
-      md5: 340fbf92de722aa9f3c3b37ab58d7331
+      md5: 321b6de4ed448a95ddd4d3e876582e48
       size: 764316
     - path: reports/model_comparison.csv
       hash: md5
-      md5: 3685bfe7399c86c9329869dc3bea0ca9
-      size: 939
+      md5: 8b92af6cf2dccf38bd8006093f096745
+      size: 1236
     - path: reports/train_summary.json
       hash: md5
-      md5: d9ffe0de5f318341e23a9e3eb29b5276
-      size: 2367
+      md5: 25296ca38830649ca4b2b785b133df6b
+      size: 3099
   evaluate:
     cmd: python -m src.evaluate --test-input data/processed/test.csv 
       --model-input models/best_model.pkl --metrics-output reports/metrics.json 

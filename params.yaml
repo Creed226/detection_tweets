@@ -12,8 +12,8 @@ label_column_candidates:
   - suspicious
   - is_suspicious
 representation:
-  default_method: tfidf_svd
-  compare_methods: [bow, tfidf, tfidf_svd]
+  default_method: hashing
+  compare_methods: [bow, tfidf, tfidf_svd, hashing]
 vectorizer:
   max_features: 20000
   ngram_range: [1, 2]

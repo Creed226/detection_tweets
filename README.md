@@ -71,8 +71,9 @@ Le pipeline contient:
 - Bag of Words (CountVectorizer)
 - TF-IDF (unigrammes + bigrammes)
 - TF-IDF + TruncatedSVD (LSA)
+- HashingVectorizer
 
-Le projet compare a ce stade `bow`, `tfidf` et `tfidf_svd` dans le meme pipeline, puis retient la meilleure representation selon le score F1 moyen en validation croisee.
+Le projet compare a ce stade `bow`, `tfidf`, `tfidf_svd` et `hashing` dans le meme pipeline, puis retient la meilleure representation selon le score F1 moyen en validation croisee.
 
 1. Modeles compares:
 
