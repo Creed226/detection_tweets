@@ -1,0 +1,22 @@
+# Python
+__pycache__/
+*.pyc
+.venv/
+venv/
+
+# Outputs
+/data/processed/
+/reports/figures/
+/reports/*.json
+/reports/*.txt
+/models/*.pkl
+
+# Raw data tracked by DVC pointer
+/data/raw/tweets.csv
+
+# DVC cache
+.dvc/cache/
+.dvc/storage/
+
+# Jupyter
+.ipynb_checkpoints/

@@ -1,0 +1,132 @@
+schema: '2.0'
+stages:
+  preprocess:
+    cmd: python -m src.preprocessing --input data/raw/tweets.csv --train-output 
+      data/processed/train.csv --test-output data/processed/test.csv 
+      --summary-output data/processed/preprocess_summary.json --params 
+      params.yaml
+    deps:
+    - path: data/raw/tweets.csv
+      hash: md5
+      md5: 25ee18e4381e272dd0f162f1a168931b
+      size: 4695156
+    - path: params.yaml
+      hash: md5
+      md5: 6dd344b4c857b2083ad7c3e3078fcdfe
+      size: 464
+    - path: src/preprocessing.py
+      hash: md5
+      md5: c509e514fb767afdd4a61e43de202069
+      size: 2709
+    - path: src/utils.py
+      hash: md5
+      md5: 4d1d65d48c85b8219b65f8dd223876d9
+      size: 1751
+    outs:
+    - path: data/processed/preprocess_summary.json
+      hash: md5
+      md5: 041cc5eeecc610c7efb5f457936d2f3e
+      size: 206
+    - path: data/processed/test.csv
+      hash: md5
+      md5: 75dceabc5f96b398ce398b9418f70da6
+      size: 1483000
+    - path: data/processed/train.csv
+      hash: md5
+      md5: 75a346f13d084bce78f0e7f6ec112829
+      size: 5935588
+  features:
+    cmd: python -m src.features --train-input data/processed/train.csv 
+      --vectorizer-output models/tfidf_vectorizer.pkl --params params.yaml
+    deps:
+    - path: data/processed/train.csv
+      hash: md5
+      md5: 75a346f13d084bce78f0e7f6ec112829
+      size: 5935588
+    - path: params.yaml
+      hash: md5
+      md5: 6dd344b4c857b2083ad7c3e3078fcdfe
+      size: 464
+    - path: src/features.py
+      hash: md5
+      md5: 2118a03f891fff65b53a47d31dbb690f
+      size: 1054
+    - path: src/utils.py
+      hash: md5
+      md5: 4d1d65d48c85b8219b65f8dd223876d9
+      size: 1751
+    outs:
+    - path: models/tfidf_vectorizer.pkl
+      hash: md5
+      md5: f38b1fcf21bdfd1fb2e6cc66908bddb6
+      size: 763675
+  train:
+    cmd: python -m src.train --train-input data/processed/train.csv 
+      --model-output models/best_model.pkl --comparison-output 
+      reports/model_comparison.csv --summary-output reports/train_summary.json 
+      --params params.yaml
+    deps:
+    - path: data/processed/train.csv
+      hash: md5
+      md5: 75a346f13d084bce78f0e7f6ec112829
+      size: 5935588
+    - path: params.yaml
+      hash: md5
+      md5: 6dd344b4c857b2083ad7c3e3078fcdfe
+      size: 464
+    - path: src/train.py
+      hash: md5
+      md5: edb53ccffa2ff1d726f15369ea018228
+      size: 4285
+    - path: src/utils.py
+      hash: md5
+      md5: 4d1d65d48c85b8219b65f8dd223876d9
+      size: 1751
+    outs:
+    - path: models/best_model.pkl
+      hash: md5
+      md5: 5aa5cc19fa417504b47b518a606cd31f
+      size: 924400
+    - path: reports/model_comparison.csv
+      hash: md5
+      md5: d08d637972c2764589565098b084ae94
+      size: 320
+    - path: reports/train_summary.json
+      hash: md5
+      md5: 813951c7b6627422ef94cd489817cc2f
+      size: 772
+  evaluate:
+    cmd: python -m src.evaluate --test-input data/processed/test.csv 
+      --model-input models/best_model.pkl --metrics-output reports/metrics.json 
+      --report-output reports/classification_report.txt --figures-dir 
+      reports/figures
+    deps:
+    - path: data/processed/test.csv
+      hash: md5
+      md5: 75dceabc5f96b398ce398b9418f70da6
+      size: 1483000
+    - path: models/best_model.pkl
+      hash: md5
+      md5: 5aa5cc19fa417504b47b518a606cd31f
+      size: 924400
+    - path: src/evaluate.py
+      hash: md5
+      md5: 1fb894ac2e3515fb1f642834c2a8b248
+      size: 3850
+    outs:
+    - path: reports/classification_report.txt
+      hash: md5
+      md5: 1a2b96a504183cdf152a17225dd218bd
+      size: 334
+    - path: reports/figures/confusion_matrix.png
+      hash: md5
+      md5: a48942ad0a28338a43d8de882ad4f00b
+      size: 22128
+    - path: reports/figures/roc_curve.png
+      hash: md5
+      md5: d2d0c068c6bd8f27e4e5edb7e09ba91d
+      size: 43575
+    - path: reports/metrics.json
+      hash: md5
+      md5: 9b1a4c668d0701020c050f9128a76bb7
+      size: 198

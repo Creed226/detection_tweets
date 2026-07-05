@@ -1,0 +1,46 @@
+stages:
+  preprocess:
+    cmd: python -m src.preprocessing --input data/raw/tweets.csv --train-output data/processed/train.csv --test-output data/processed/test.csv --summary-output data/processed/preprocess_summary.json --params params.yaml
+    deps:
+      - src/preprocessing.py
+      - src/utils.py
+      - data/raw/tweets.csv
+      - params.yaml
+    outs:
+      - data/processed/train.csv
+      - data/processed/test.csv
+      - data/processed/preprocess_summary.json
+
+  features:
+    cmd: python -m src.features --train-input data/processed/train.csv --vectorizer-output models/tfidf_vectorizer.pkl --params params.yaml
+    deps:
+      - src/features.py
+      - src/utils.py
+      - data/processed/train.csv
+      - params.yaml
+    outs:
+      - models/tfidf_vectorizer.pkl
+
+  train:
+    cmd: python -m src.train --train-input data/processed/train.csv --model-output models/best_model.pkl --comparison-output reports/model_comparison.csv --summary-output reports/train_summary.json --params params.yaml
+    deps:
+      - src/train.py
+      - src/utils.py
+      - data/processed/train.csv
+      - params.yaml
+    outs:
+      - models/best_model.pkl
+      - reports/model_comparison.csv
+      - reports/train_summary.json
+
+  evaluate:
+    cmd: python -m src.evaluate --test-input data/processed/test.csv --model-input models/best_model.pkl --metrics-output reports/metrics.json --report-output reports/classification_report.txt --figures-dir reports/figures
+    deps:
+      - src/evaluate.py
+      - data/processed/test.csv
+      - models/best_model.pkl
+    outs:
+      - reports/metrics.json
+      - reports/classification_report.txt
+      - reports/figures/confusion_matrix.png
+      - reports/figures/roc_curve.png
