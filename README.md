@@ -68,7 +68,7 @@ Le pipeline contient:
 
 1. Representation:
 
-- TF-IDF (unigrammes + bigrammes)
+- Bag of Words (CountVectorizer)
 
 1. Modeles compares:
 

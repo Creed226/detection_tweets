@@ -12,14 +12,14 @@ stages:
       - data/processed/preprocess_summary.json
 
   features:
-    cmd: python -m src.features --train-input data/processed/train.csv --vectorizer-output models/tfidf_vectorizer.pkl --params params.yaml
+    cmd: python -m src.features --train-input data/processed/train.csv --vectorizer-output models/bow_vectorizer.pkl --params params.yaml
     deps:
       - src/features.py
       - src/utils.py
       - data/processed/train.csv
       - params.yaml
     outs:
-      - models/tfidf_vectorizer.pkl
+      - models/bow_vectorizer.pkl
 
   train:
     cmd: python -m src.train --train-input data/processed/train.csv --model-output models/best_model.pkl --comparison-output reports/model_comparison.csv --summary-output reports/train_summary.json --params params.yaml
