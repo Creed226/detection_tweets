@@ -4,6 +4,7 @@ from pathlib import Path
 
 import joblib
 import pandas as pd
+from sklearn.ensemble import RandomForestClassifier
 from sklearn.linear_model import LogisticRegression
 from sklearn.metrics import f1_score, make_scorer, precision_score, recall_score
 from sklearn.model_selection import GridSearchCV, StratifiedKFold, cross_validate
@@ -19,6 +20,20 @@ def build_pipeline(model, params, method):
         ("vectorizer", build_vectorizer(params, method)),
         ("clf", model),
     ])
+
+
+def models_for_method(method: str, random_state: int):
+    sparse_models = {
+        "logistic_regression": LogisticRegression(max_iter=3000, class_weight="balanced", random_state=random_state),
+        "naive_bayes": MultinomialNB(),
+        "linear_svm": LinearSVC(class_weight="balanced", random_state=random_state),
+    }
+    dense_models = {
+        "logistic_regression": LogisticRegression(max_iter=3000, class_weight="balanced", random_state=random_state),
+        "linear_svm": LinearSVC(class_weight="balanced", random_state=random_state),
+        "random_forest": RandomForestClassifier(n_estimators=200, random_state=random_state, class_weight="balanced_subsample"),
+    }
+    return dense_models if method == "tfidf_svd" else sparse_models
 
 
 def main() -> None:
@@ -43,12 +58,6 @@ def main() -> None:
     folds = min(requested_folds, min_class_count)
     cv = StratifiedKFold(n_splits=folds, shuffle=True, random_state=rs)
 
-    models = {
-        "logistic_regression": LogisticRegression(max_iter=3000, class_weight="balanced", random_state=rs),
-        "naive_bayes": MultinomialNB(),
-        "linear_svm": LinearSVC(class_weight="balanced", random_state=rs),
-    }
-
     scoring = {
         "accuracy": "accuracy",
         "precision": make_scorer(precision_score, average="weighted", zero_division=0),
@@ -59,6 +68,7 @@ def main() -> None:
     rows = []
     methods = representation_methods(params)
     for method in methods:
+        models = models_for_method(method, rs)
         for name, model in models.items():
             pipe = build_pipeline(model, params, method)
             result = cross_validate(pipe, X, y, cv=cv, scoring=scoring, n_jobs=-1)
@@ -77,7 +87,8 @@ def main() -> None:
 
     best_name = comparison.iloc[0]["model"]
     best_representation = comparison.iloc[0]["representation"]
-    best_pipe = build_pipeline(models[best_name], params, best_representation)
+    best_models = models_for_method(best_representation, rs)
+    best_pipe = build_pipeline(best_models[best_name], params, best_representation)
 
     grids = params.get("models", {}).get(best_name, {})
     grid = {f"clf__{k}": v for k, v in grids.items()}

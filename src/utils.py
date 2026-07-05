@@ -4,7 +4,10 @@ from typing import Tuple
 
 import pandas as pd
 import yaml
+from sklearn.base import BaseEstimator, TransformerMixin
 from sklearn.feature_extraction.text import CountVectorizer, TfidfVectorizer
+from sklearn.decomposition import TruncatedSVD
+from sklearn.pipeline import Pipeline
 
 
 def load_params(params_path: str = "params.yaml") -> dict:
@@ -77,5 +80,11 @@ def build_vectorizer(params: dict, method: str | None = None):
         return CountVectorizer(**common_kwargs)
     if selected_method == "tfidf":
         return TfidfVectorizer(**common_kwargs)
+    if selected_method == "tfidf_svd":
+        reduction_cfg = params.get("dimensionality_reduction", {})
+        return Pipeline([
+            ("tfidf", TfidfVectorizer(**common_kwargs)),
+            ("svd", TruncatedSVD(n_components=reduction_cfg.get("n_components", 100), random_state=params.get("random_state", 42))),
+        ])
 
     raise ValueError(f"Unsupported representation method: {selected_method}")

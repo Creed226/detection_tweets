@@ -12,12 +12,14 @@ label_column_candidates:
   - suspicious
   - is_suspicious
 representation:
-  default_method: tfidf
-  compare_methods: [bow, tfidf]
+  default_method: tfidf_svd
+  compare_methods: [bow, tfidf, tfidf_svd]
 vectorizer:
   max_features: 20000
   ngram_range: [1, 2]
   min_df: 1
+dimensionality_reduction:
+  n_components: 100
 cross_validation:
   folds: 5
 models:
@@ -28,3 +30,5 @@ models:
     alpha: [0.5, 1.0]
   linear_svm:
     C: [0.5, 1.0, 2.0]
+  random_forest:
+    max_depth: [10, 20, null]
