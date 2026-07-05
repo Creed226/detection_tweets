@@ -69,6 +69,9 @@ Le pipeline contient:
 1. Representation:
 
 - Bag of Words (CountVectorizer)
+- TF-IDF (unigrammes + bigrammes)
+
+Le projet compare a ce stade `bow` et `tfidf` dans le meme pipeline, puis retient la meilleure representation selon le score F1 moyen en validation croisee.
 
 1. Modeles compares:
 

@@ -10,19 +10,13 @@ from sklearn.model_selection import GridSearchCV, StratifiedKFold, cross_validat
 from sklearn.naive_bayes import MultinomialNB
 from sklearn.pipeline import Pipeline
 from sklearn.svm import LinearSVC
-from sklearn.feature_extraction.text import CountVectorizer
 
-from src.utils import load_params
+from src.utils import build_vectorizer, load_params, representation_methods
 
 
-def build_pipeline(model, params):
-    cfg = params.get("vectorizer", {})
+def build_pipeline(model, params, method):
     return Pipeline([
-        ("bow", CountVectorizer(
-            max_features=cfg.get("max_features", 20000),
-            ngram_range=tuple(cfg.get("ngram_range", [1, 2])),
-            min_df=cfg.get("min_df", 1),
-        )),
+        ("vectorizer", build_vectorizer(params, method)),
         ("clf", model),
     ])
 
@@ -63,23 +57,27 @@ def main() -> None:
     }
 
     rows = []
-    for name, model in models.items():
-        pipe = build_pipeline(model, params)
-        result = cross_validate(pipe, X, y, cv=cv, scoring=scoring, n_jobs=-1)
-        rows.append({
-            "model": name,
-            "cv_accuracy": float(result["test_accuracy"].mean()),
-            "cv_precision": float(result["test_precision"].mean()),
-            "cv_recall": float(result["test_recall"].mean()),
-            "cv_f1": float(result["test_f1"].mean()),
-        })
+    methods = representation_methods(params)
+    for method in methods:
+        for name, model in models.items():
+            pipe = build_pipeline(model, params, method)
+            result = cross_validate(pipe, X, y, cv=cv, scoring=scoring, n_jobs=-1)
+            rows.append({
+                "representation": method,
+                "model": name,
+                "cv_accuracy": float(result["test_accuracy"].mean()),
+                "cv_precision": float(result["test_precision"].mean()),
+                "cv_recall": float(result["test_recall"].mean()),
+                "cv_f1": float(result["test_f1"].mean()),
+            })
 
     comparison = pd.DataFrame(rows).sort_values("cv_f1", ascending=False)
     Path(args.comparison_output).parent.mkdir(parents=True, exist_ok=True)
     comparison.to_csv(args.comparison_output, index=False)
 
     best_name = comparison.iloc[0]["model"]
-    best_pipe = build_pipeline(models[best_name], params)
+    best_representation = comparison.iloc[0]["representation"]
+    best_pipe = build_pipeline(models[best_name], params, best_representation)
 
     grids = params.get("models", {}).get(best_name, {})
     grid = {f"clf__{k}": v for k, v in grids.items()}
@@ -105,7 +103,7 @@ def main() -> None:
     with Path(args.summary_output).open("w", encoding="utf-8") as f:
         json.dump({
             "selected_model": best_name,
-            "selected_representation": "bow",
+            "selected_representation": best_representation,
             "best_params": best_params,
             "cv_results": rows,
         }, f, indent=2, ensure_ascii=False)
